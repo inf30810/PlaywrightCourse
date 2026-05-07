@@ -3,6 +3,13 @@ import pytest
 
 DELAY_URL = "http://uitestingplayground.com/loaddelay"
 
+@pytest.fixture(scope="session")
+def browser_type_launch_args():
+    return {
+        "headless": False,
+        "slow_mo": 500,
+    }
+
 def test_dynamic_id(page: Page):
     page.goto("http://uitestingplayground.com/dynamicid")
 
@@ -207,8 +214,17 @@ def test_non_breaking_space(page: Page):
 def test_overlapped_element(page: Page):
     page.goto("http://uitestingplayground.com/overlapped")
 
-    my_btn = page.locator("//button[text()='My\u00a0Button']")
-    expect(my_btn).to_be_visible()
-    my_btn.click()
+    name_input = page.get_by_placeholder("Name")
+    div = name_input.locator("..")
+    div.hover()
+    page.mouse.wheel(0, 200)
+
+    text = "New name test"
+    expect(name_input).to_be_editable()
+    name_input.click()
+    name_input.type(text)
+    page.screenshot(path="scroll_to_name.png")
+
+    expect(name_input).to_have_value(text)
 
     page.close()
